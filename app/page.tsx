@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import ProjectList from '@/components/ProjectList';
 
 const github = 'https://github.com/dwaynemaster007';
@@ -29,6 +30,15 @@ const projects = [
 export default function Home() {
   return (
     <main className="max-w-5xl mx-auto w-full px-4 py-12">
+      <Image
+        src="/images/portfolio-banner.jpg"
+        alt="Illustration of a code editor in front of a rising chart line"
+        width={1200}
+        height={400}
+        priority
+        sizes="(max-width: 1024px) 100vw, 1024px"
+        className="mb-10 h-auto w-full rounded-xl"
+      />
       <section className="text-center pb-10">
         <h1 className="text-4xl font-bold mb-4">My Portfolio</h1>
         <p className="text-lg text-gray-700 max-w-2xl mx-auto">
