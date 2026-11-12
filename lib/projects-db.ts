@@ -1,5 +1,8 @@
-// Temporary in-memory "database" for portfolio projects.
-// In Week 03 this module is replaced with PostgreSQL queries that keep the same exports.
+import { sql } from '@vercel/postgres';
+
+// Projects are stored in a Neon (serverless PostgreSQL) database provisioned through Vercel.
+// The connection string comes from the POSTGRES_URL environment variable.
+// The exports keep the same names as the old in-memory module, but the functions are now async.
 
 export type ProjectType = 'opensource' | 'school';
 
@@ -12,60 +15,41 @@ export interface Project {
   link?: string;
 }
 
-const github = 'https://github.com/dwaynemaster007';
+/** Shape of a row in the projects table (link is NULL when a project has no URL). */
+interface ProjectRow {
+  id: number;
+  title: string;
+  description: string;
+  type: ProjectType;
+  technologies: string[];
+  link: string | null;
+}
 
-export const projects: Project[] = [
-  {
-    id: 1,
-    title: 'Sacrament Meeting Planner',
-    description:
-      'A Next.js app for planning, viewing and printing sacrament meeting programs, with typed API routes and nested layouts.',
-    type: 'school',
-    technologies: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-    link: `${github}/sacrament-meetings`,
-  },
-  {
-    id: 2,
-    title: 'Books API',
-    description: 'A RESTful Express and Node.js API for managing a collection of books, built for CSE 341 Web Services.',
-    type: 'school',
-    technologies: ['Node.js', 'Express', 'MongoDB', 'REST'],
-    link: `${github}/cse341-books`,
-  },
-  {
-    id: 3,
-    title: 'The First Paycheck',
-    description:
-      'A multi-page website teaching personal finance basics to young professionals, including an interactive budget calculator.',
-    type: 'school',
-    technologies: ['HTML', 'CSS', 'JavaScript'],
-    link: `${github}/wdd131`,
-  },
-  {
-    id: 4,
-    title: 'WDD 430 Portfolio',
-    description: 'This portfolio site: a public Next.js App Router project with typed components and API routes.',
-    type: 'opensource',
-    technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
-    link: `${github}/wdd430-portfolio`,
-  },
-  {
-    id: 5,
-    title: 'Filtered Temples',
-    description: 'A responsive image gallery of temples with JavaScript filters for old, new, large and small temples.',
-    type: 'opensource',
-    technologies: ['HTML', 'CSS', 'JavaScript'],
-    link: `${github}/wdd131`,
-  },
-];
+/** Converts a database row into the Project shape the app uses (NULL link becomes undefined). */
+function toProject(row: ProjectRow): Project {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    type: row.type,
+    technologies: row.technologies,
+    ...(row.link ? { link: row.link } : {}),
+  };
+}
 
 /** All projects, or only those of the given type. */
-export function getProjects(type?: string | null): Project[] {
-  if (type) return projects.filter((p) => p.type === type);
-  return projects;
+export async function getProjects(type?: string | null): Promise<Project[]> {
+  // The sql tagged template sends ${type} as a query parameter, so user input can't inject SQL.
+  const { rows } = type
+    ? await sql<ProjectRow>`SELECT * FROM projects WHERE type = ${type} ORDER BY id`
+    : await sql<ProjectRow>`SELECT * FROM projects ORDER BY id`;
+
+  return rows.map(toProject);
 }
 
 /** One project by id, or null if it does not exist. */
-export function getProjectById(id: number): Project | null {
-  return projects.find((p) => p.id === id) ?? null;
+export async function getProjectById(id: number): Promise<Project | null> {
+  if (id > 2147483647) return null; // larger than PostgreSQL's integer type, so it can't exist
+  const { rows } = await sql<ProjectRow>`SELECT * FROM projects WHERE id = ${id}`;
+  return rows[0] ? toProject(rows[0]) : null;
 }

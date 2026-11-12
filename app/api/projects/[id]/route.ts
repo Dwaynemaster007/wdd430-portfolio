@@ -17,7 +17,7 @@ export async function GET(
     return NextResponse.json({ error: 'Project id must be a positive whole number' }, { status: 400 });
   }
 
-  const project = getProjectById(id);
+  const project = await getProjectById(id);
   if (!project) {
     return NextResponse.json({ error: `Project ${id} not found` }, { status: 404 });
   }
