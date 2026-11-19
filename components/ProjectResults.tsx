@@ -33,7 +33,7 @@ export default async function ProjectResults({ searchParams }: ProjectResultsPro
           No projects match &ldquo;{query}&rdquo;. Try another word, such as a technology like &ldquo;React&rdquo;.
         </p>
       ) : (
-        <ProjectList projects={projects} />
+        <ProjectList projects={projects} showActions />
       )}
       <Pagination totalPages={totalPages} />
     </>

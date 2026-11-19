@@ -1,21 +1,20 @@
 import ProjectCard from './ProjectCard';
+import type { Project } from '@/lib/projects-db';
 
-interface Project {
-  title: string;
-  description: string;
-  technologies: string[];
-  link?: string;
-}
+/** The home page passes a few hand-written projects without database ids, so id and type are optional here. */
+type ListedProject = Omit<Project, 'id' | 'type'> & Partial<Pick<Project, 'id' | 'type'>>;
 
 interface ProjectListProps {
-  projects: Project[];
+  projects: ListedProject[];
+  /** Show Edit and Delete on each card. */
+  showActions?: boolean;
 }
 
-export default function ProjectList({ projects }: ProjectListProps) {
+export default function ProjectList({ projects, showActions = false }: ProjectListProps) {
   return (
     <section aria-label="Projects" className="grid gap-6 md:grid-cols-2">
       {projects.map((project) => (
-        <ProjectCard key={project.title} {...project} />
+        <ProjectCard key={project.id ?? project.title} {...project} showActions={showActions} />
       ))}
     </section>
   );
