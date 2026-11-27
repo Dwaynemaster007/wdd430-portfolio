@@ -5,7 +5,7 @@ import ProjectForm from '@/components/ProjectForm';
 import { updateProject } from '@/lib/actions';
 import { getProjectById } from '@/lib/projects-db';
 
-export const metadata: Metadata = { title: 'Edit project | Thubelihle Dlamini' };
+export const metadata: Metadata = { title: 'Edit project', robots: { index: false } };
 
 type Params = Promise<{ id: string }>;
 
@@ -22,6 +22,7 @@ async function EditProjectForm({ params }: { params: Params }) {
     <ProjectForm
       action={updateWithId}
       submitLabel="Save changes"
+      cancelHref="/dashboard/projects"
       initialValues={{
         title: project.title,
         description: project.description,

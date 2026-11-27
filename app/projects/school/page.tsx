@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import ProjectsGrid, { ProjectsGridSkeleton } from '@/components/ProjectsGrid';
 
-export const metadata: Metadata = { title: 'School Projects | Thubelihle Dlamini' };
+export const metadata: Metadata = { title: 'School Projects' };
 
 export default function SchoolProjectsPage() {
   return (

@@ -9,7 +9,7 @@ interface ProjectsErrorProps {
   retry: () => void;
 }
 
-/** Catches errors thrown anywhere under /projects (for example, a failed delete). */
+/** Catches errors thrown anywhere under /projects (for example, the database being unreachable). */
 export default function ProjectsError({ error, retry }: ProjectsErrorProps) {
   useEffect(() => {
     console.error(error);

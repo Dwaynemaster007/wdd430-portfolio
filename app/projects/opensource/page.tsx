@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ProjectList from '@/components/ProjectList';
 import { fetchProjects } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Open Source Projects | Thubelihle Dlamini' };
+export const metadata: Metadata = { title: 'Open Source' };
 
 // Full-page streaming: this page awaits its data directly, so the sibling loading.tsx
 // is shown as the whole page's placeholder until the data arrives.

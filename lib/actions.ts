@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { AuthError } from 'next-auth';
 import { z } from 'zod';
+import { auth, signIn } from '@/auth';
 import {
   deleteProjectById,
   insertProject,
@@ -102,12 +104,55 @@ function parseId(id: string): number | null {
   return /^\d+$/.test(id) && Number(id) > 0 ? Number(id) : null;
 }
 
-// ---------- Actions ----------
+// ---------- Sign-in ----------
+
+/**
+ * Login form action. Returns an error message for the form, or redirects to the dashboard
+ * (or to the page the visitor was trying to open) when the email and password are correct.
+ */
+export async function authenticate(
+  _prevState: string | undefined,
+  formData: FormData
+): Promise<string | undefined> {
+  try {
+    await signIn('credentials', formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return error.type === 'CredentialsSignin'
+        ? 'Invalid email or password.'
+        : 'Something went wrong while signing in. Please try again.';
+    }
+    // Anything else, including the redirect after a successful sign-in, must be re-thrown.
+    throw error;
+  }
+}
+
+/**
+ * Every write checks the session on the server. Hiding the buttons is not enough, because anyone
+ * could still send the request; this check is what actually protects the data.
+ */
+async function requireOwnerSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error('Unauthorized: sign in to manage projects.');
+  }
+  return session;
+}
+
+/** Refreshes every page that lists projects after a change. */
+function revalidateProjectPages() {
+  revalidatePath('/projects', 'layout'); // /projects, School, Open Source and each project page
+  revalidatePath('/dashboard/projects');
+}
+
+// ---------- Project actions (owner only) ----------
 
 export async function createProject(
   _prevState: ProjectFormState,
   formData: FormData
 ): Promise<ProjectFormState> {
+  await requireOwnerSession();
+
   const checked = validate(formData);
   if ('state' in checked) return checked.state;
 
@@ -123,8 +168,8 @@ export async function createProject(
   }
 
   // Outside the try block: redirect() works by throwing, so catch would swallow it.
-  revalidatePath('/projects');
-  redirect('/projects');
+  revalidateProjectPages();
+  redirect('/dashboard/projects');
 }
 
 export async function updateProject(
@@ -132,6 +177,8 @@ export async function updateProject(
   _prevState: ProjectFormState,
   formData: FormData
 ): Promise<ProjectFormState> {
+  await requireOwnerSession();
+
   const projectId = parseId(id);
   if (projectId === null) return { message: 'That project does not exist.', errors: {} };
 
@@ -150,11 +197,13 @@ export async function updateProject(
     };
   }
 
-  revalidatePath('/projects');
-  redirect('/projects');
+  revalidateProjectPages();
+  redirect('/dashboard/projects');
 }
 
 export async function deleteProject(id: string): Promise<void> {
+  await requireOwnerSession();
+
   const projectId = parseId(id);
   if (projectId === null) throw new Error('Invalid project id.');
 
@@ -162,9 +211,9 @@ export async function deleteProject(id: string): Promise<void> {
     await deleteProjectById(projectId);
   } catch (error) {
     console.error('deleteProject failed:', error);
-    // Caught by app/projects/error.tsx, which shows a friendly message and a "Try again" button.
+    // Caught by app/dashboard/error.tsx, which shows a friendly message and a "Try again" button.
     throw new Error('Database error: the project could not be deleted.');
   }
 
-  revalidatePath('/projects');
+  revalidateProjectPages();
 }

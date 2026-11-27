@@ -12,6 +12,8 @@ interface ProjectFormProps {
   submitLabel: string;
   /** Starting values when editing an existing project. */
   initialValues?: Partial<Record<FieldName, string>>;
+  /** Where Cancel goes. */
+  cancelHref?: string;
 }
 
 const initialState: ProjectFormState = { message: null, errors: {} };
@@ -24,7 +26,12 @@ const inputClass =
  * Create / edit form. The Server Action validates with Zod and returns field errors,
  * which appear under each input and are announced by screen readers (aria-live).
  */
-export default function ProjectForm({ action, submitLabel, initialValues = {} }: ProjectFormProps) {
+export default function ProjectForm({
+  action,
+  submitLabel,
+  initialValues = {},
+  cancelHref = '/dashboard/projects',
+}: ProjectFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   // Unique ids per form. Next.js keeps recently visited pages mounted (hidden) for instant back
@@ -174,7 +181,7 @@ export default function ProjectForm({ action, submitLabel, initialValues = {} }:
         >
           {pending ? 'Saving…' : submitLabel}
         </button>
-        <Link href="/projects" className="font-semibold text-blue-800 underline-offset-4 hover:underline">
+        <Link href={cancelHref} className="font-semibold text-blue-800 underline-offset-4 hover:underline">
           Cancel
         </Link>
       </div>

@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import SkillCard from '@/components/SkillCard';
+
+export const metadata: Metadata = {
+  title: 'About',
+  description: 'About Thubelihle Dlamini: pricing analyst and software development student.',
+};
 
 const skillGroups = [
   { category: 'Web Development', skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Next.js', 'Node.js', 'Express'] },
